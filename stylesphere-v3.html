@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>StyleSphere AI</title>
+<style>
+/* ── FONTS (no external dependencies) ── */
+@import url('data:text/css,');
+
+:root {
+  --black: #0a0a0a;
+  --deep: #111118;
+  --card: #16161f;
+  --border: #2a2a38;
+  --gold: #c9a84c;
+  --gold2: #e8c97e;
+  --golddim: rgba(201,168,76,0.15);
+  --text: #f0ede8;
+  --muted: #888888;
+  --accent: #7c6ef5;
+  --radius: 16px;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--black);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  min-height: 100vh;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 28px; border-bottom: 1px solid var(--border);
+  background: rgba(10,10,10,0.95); position: sticky; top: 0; z-index: 100;
+  flex-shrink: 0;
+}
+.logo { font-family: var(--serif); font-size: 1.5rem; color: var(--gold2); letter-spacing: 0.03em; }
+.logo span { color: var(--text); font-style: normal; }
+
+/* ── NAV PILLS ── */
+.nav-pills { display: flex; gap: 6px; }
+.pill {
+  padding: 7px 15px; border-radius: 50px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-size: 0.76rem;
+  cursor: pointer; transition: 0.2s; font-family: var(--sans);
+}
+.pill:hover, .pill.on { background: var(--golddim); color: var(--gold2); border-color: var(--gold); }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 11px 26px; border-radius: 50px; border: none;
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 500;
+  cursor: pointer; transition: 0.22s; display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #111; }
+.btn-gold:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+.btn-gold:disabled { opacity: 0.6; transform: none; cursor: not-allowed; }
+.btn-out { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-out:hover { border-color: var(--gold); color: var(--gold2); }
+.btn-sm { padding: 7px 16px; font-size: 0.76rem; }
+
+/* ── CARDS ── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+
+/* ── FORM ELEMENTS ── */
+label {
+  display: block; font-size: 0.72rem; color: var(--muted);
+  margin-bottom: 6px; letter-spacing: 0.07em; text-transform: uppercase;
+}
+input[type=text], input[type=number], select, textarea {
+  width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 13px; color: var(--text);
+  font-family: var(--sans); font-size: 0.86rem; outline: none; transition: 0.2s;
+}
+input[type=text]:focus, input[type=number]:focus, select:focus, textarea:focus {
+  border-color: var(--gold); background: rgba(201,168,76,0.05);
+}
+select option { background: #1a1a26; }
+textarea { resize: vertical; min-height: 80px; }
+
+/* ── CHIPS ── */
+.chip-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip {
+  padding: 7px 15px; border-radius: 50px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-size: 0.76rem;
+  cursor: pointer; transition: 0.18s; font-family: var(--sans); user-select: none;
+}
+.chip:hover { color: var(--text); border-color: #444; }
+.chip.on { background: var(--golddim); color: var(--gold2); border-color: var(--gold); }
+
+/* ── SKIN SWATCHES ── */
+.skin-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
+.swatch {
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  border: 3px solid transparent; transition: 0.2s; flex-shrink: 0;
+}
+.swatch:hover { transform: scale(1.1); }
+.swatch.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--black), 0 0 0 4px var(--gold); }
+
+/* ── BODY SHAPES ── */
+.shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 9px; margin-top: 8px; }
+.shape-card {
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  border-radius: 11px; padding: 11px 6px; text-align: center;
+  cursor: pointer; transition: 0.18s; font-size: 0.7rem; color: var(--muted); user-select: none;
+}
+.shape-card:hover, .shape-card.on { border-color: var(--gold); color: var(--gold2); background: var(--golddim); }
+.shape-icon { font-size: 1.5rem; margin-bottom: 5px; }
+
+/* ── STEP BAR ── */
+.step-bar { display: flex; gap: 7px; margin-bottom: 26px; }
+.seg { flex: 1; height: 3px; border-radius: 4px; background: var(--border); transition: 0.4s; }
+.seg.done { background: var(--gold); }
+.seg.active { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+
+/* ── TYPOGRAPHY ── */
+.big-h { font-family: var(--serif); font-size: 1.85rem; font-weight: normal; margin-bottom: 5px; }
+.sub { color: var(--muted); font-size: 0.83rem; margin-bottom: 26px; line-height: 1.55; }
+.cat-title { font-family: var(--serif); font-size: 1.08rem; color: var(--gold2); margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+.sec-title { font-family: var(--serif); font-size: 1.12rem; color: var(--gold2); margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+
+/* ── AI OUTPUT ── */
+.ai-line {
+  background: rgba(255,255,255,0.03); border-left: 3px solid var(--gold);
+  border-radius: 0 9px 9px 0; padding: 11px 14px; margin-bottom: 8px;
+  font-size: 0.86rem; line-height: 1.62; color: #c8c4be;
+}
+.ai-block { margin-bottom: 18px; }
+
+/* ── WARDROBE TAGS ── */
+.ward-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--golddim); border: 1px solid var(--gold);
+  color: var(--gold2); border-radius: 50px; padding: 5px 13px;
+  font-size: 0.76rem; margin: 3px;
+}
+.ward-tag button { background: none; border: none; color: var(--gold); cursor: pointer; font-size: 0.88rem; padding: 0; }
+
+/* ── CHAT ── */
+.chat-wrap { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 74%; padding: 11px 15px; border-radius: 17px; font-size: 0.86rem; line-height: 1.55; }
+.msg-u { align-self: flex-end; background: linear-gradient(135deg, var(--accent), #a990ff); color: #fff; border-bottom-right-radius: 3px; }
+.msg-b { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 3px; }
+.msg-name { font-size: 0.68rem; color: var(--gold); margin-bottom: 4px; font-weight: 600; }
+.chat-bar {
+  padding: 14px 18px; border-top: 1px solid var(--border);
+  display: flex; gap: 9px; align-items: center;
+  background: var(--deep); flex-shrink: 0;
+}
+.chat-in {
+  flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  border-radius: 50px; padding: 10px 17px; color: var(--text);
+  font-family: var(--sans); font-size: 0.86rem; outline: none;
+}
+.chat-in:focus { border-color: var(--gold); }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: 0.18s; font-size: 0.95rem; flex-shrink: 0;
+}
+.icon-btn:hover { border-color: var(--gold); color: var(--gold2); }
+.icon-btn.on { background: var(--golddim); border-color: var(--gold); color: var(--gold2); }
+
+/* ── STARS ── */
+.star { font-size: 1.35rem; cursor: pointer; color: var(--border); transition: 0.12s; display: inline-block; }
+.star:hover, .star.on { color: var(--gold2); }
+
+/* ── FORUM ── */
+.fpost { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+.fmeta { font-size: 0.7rem; color: var(--muted); margin-bottom: 7px; }
+.ftitle { font-family: var(--serif); font-size: 1.02rem; margin-bottom: 6px; }
+.tag { padding: 2px 9px; background: var(--golddim); color: var(--gold2); border-radius: 50px; font-size: 0.68rem; display: inline-block; margin-right: 4px; }
+
+/* ── LAYOUT ── */
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 22px; width: 100%; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.divider { height: 1px; background: var(--border); margin: 22px 0; }
+.badge { padding: 3px 10px; border-radius: 50px; font-size: 0.69rem; font-weight: 500; background: var(--golddim); color: var(--gold2); border: 1px solid var(--gold); }
+.flex-sb { display: flex; align-items: center; justify-content: space-between; }
+
+/* ── SPINNER ── */
+.spin {
+  width: 17px; height: 17px; border: 2px solid rgba(255,255,255,0.15);
+  border-top-color: var(--gold); border-radius: 50%;
+  animation: spinning 1s linear infinite; display: inline-block; vertical-align: middle;
+}
+@keyframes spinning { to { transform: rotate(360deg); } }
+
+/* ── TYPING DOTS ── */
+.dots span {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--muted); margin: 0 2px; animation: dotting 0.9s ease infinite;
+}
+.dots span:nth-child(2) { animation-delay: 0.2s; }
+.dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotting { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-5px); } }
+
+@media(max-width:580px) {
+  .g2 { grid-template-columns: 1fr; }
+  .nav-pills { display: none; }
+  .topbar { padding: 13px 16px; }
+  .wrap { padding: 22px 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SCREEN: WELCOME
+══════════════════════════════════ -->
+<div class="screen active" id="s-welcome">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:20px;">
+    <div style="position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,0.08) 0%,transparent 70%);top:-100px;right:-100px;pointer-events:none;"></div>
+    <div style="position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(124,110,245,0.06) 0%,transparent 70%);bottom:-80px;left:-60px;pointer-events:none;"></div>
+    <div style="text-align:center;max-width:480px;position:relative;">
+      <div style="font-size:0.68rem;letter-spacing:0.28em;color:var(--gold);text-transform:uppercase;margin-bottom:20px;opacity:0.85;">✦ Your AI Fashion Stylist</div>
+      <div style="font-family:var(--serif);font-size:3.4rem;font-weight:normal;line-height:1.08;margin-bottom:14px;">
+        Style<span style="color:var(--gold2);font-style:italic;">Sphere</span>
+        <br/><span style="font-size:2rem;color:var(--muted);font-style:normal;">AI</span>
+      </div>
+      <p style="color:var(--muted);font-size:0.88rem;line-height:1.8;margin-bottom:38px;">Personalised outfits, accessories &amp; styling advice<br/>built around your unique features and style DNA.</p>
+      <div style="display:flex;gap:13px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn btn-gold" style="font-size:0.9rem;padding:13px 30px;" onclick="showScreen('s-onboard')">✦ Create My Profile</button>
+        <button class="btn btn-out" onclick="signIn()">Sign In</button>
+      </div>
+      <p style="margin-top:20px;font-size:0.71rem;color:var(--muted);">Profile saved to your browser — no account needed</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN: ONBOARDING
+══════════════════════════════════ -->
+<div class="screen" id="s-onboard">
+  <div class="topbar">
+    <div class="logo">Style<span>Sphere</span> AI</div>
+    <div style="font-size:0.78rem;color:var(--muted);">Profile Setup</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div class="wrap">
+
+      <div class="step-bar" id="step-bar">
+        <div class="seg active"></div>
+        <div class="seg"></div>
+        <div class="seg"></div>
+        <div class="seg"></div>
+      </div>
+
+      <!-- STEP 0 -->
+      <div id="st0">
+        <div class="big-h">Tell us about you 👋</div>
+        <div class="sub">This powers your personalised AI fashion recommendations.</div>
+        <div class="g2" style="margin-bottom:16px;">
+          <div>
+            <label>Nickname</label>
+            <input type="text" id="f-nick" placeholder="What should we call you?"/>
+          </div>
+          <div>
+            <label>Gender</label>
+            <select id="f-gender">
+              <option value="">Select gender</option>
+              <option>Female</option><option>Male</option>
+              <option>Non-binary</option><option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label>Date of Birth</label>
+          <div style="display:flex;gap:9px;">
+            <select id="f-day" style="flex:1;"><option value="">Day</option></select>
+            <select id="f-month" style="flex:2;"><option value="">Month</option></select>
+            <select id="f-year" style="flex:1.2;"><option value="">Year</option></select>
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:22px;">
+          <button class="btn btn-gold" onclick="gotoStep(1)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="st1" style="display:none;">
+        <div class="big-h">Your appearance ✨</div>
+        <div class="sub">Helps match colours and silhouettes to your natural features.</div>
+        <div style="margin-bottom:18px;">
+          <label>Skin Tone — tap to select</label>
+          <div class="skin-row" id="skin-row"></div>
+        </div>
+        <div style="margin-bottom:18px;">
+          <label>Body Shape</label>
+          <div class="shapes" id="shapes-grid">
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">⌛</div>Hourglass</div>
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">🔺</div>Pear</div>
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">🔻</div>Apple</div>
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">▭</div>Rectangle</div>
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">△</div>Inv. Triangle</div>
+            <div class="shape-card" onclick="pickShape(this)"><div class="shape-icon">🫙</div>Full Figure</div>
+          </div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <label>Height</label>
+          <div style="display:flex;gap:9px;">
+            <input type="number" id="f-height" placeholder="e.g. 165" style="flex:3;"/>
+            <select id="f-hunit" style="flex:1;">
+              <option value="cm">cm</option>
+              <option value="in">in</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;">
+          <button class="btn btn-out btn-sm" onclick="gotoStep(0)">← Back</button>
+          <button class="btn btn-gold" onclick="gotoStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="st2" style="display:none;">
+        <div class="big-h">Hair &amp; Face 💇</div>
+        <div class="sub">Tailors hairstyle and accessory advice to your features.</div>
+
+        <div style="margin-bottom:16px;">
+          <label>Hair Type</label>
+          <div class="chip-grid" id="cg-ht" style="margin-top:7px;">
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Straight</div>
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Wavy</div>
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Curly</div>
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Coily / Kinky</div>
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Fine &amp; Thin</div>
+            <div class="chip" onclick="pickOne(this,'cg-ht','f-ht')">Thick &amp; Dense</div>
+          </div>
+          <input type="hidden" id="f-ht"/>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label>Hair Length</label>
+          <div class="chip-grid" id="cg-hl" style="margin-top:7px;">
+            <div class="chip" onclick="pickOne(this,'cg-hl','f-hl')">Buzz / Very Short</div>
+            <div class="chip" onclick="pickOne(this,'cg-hl','f-hl')">Short</div>
+            <div class="chip" onclick="pickOne(this,'cg-hl','f-hl')">Medium / Bob</div>
+            <div class="chip" onclick="pickOne(this,'cg-hl','f-hl')">Long</div>
+            <div class="chip" onclick="pickOne(this,'cg-hl','f-hl')">Extra Long</div>
+          </div>
+          <input type="hidden" id="f-hl"/>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label>Hair Colour</label>
+          <div class="chip-grid" id="cg-hc" style="margin-top:7px;">
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">⬛ Jet Black</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🟤 Dark Brown</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🟫 Medium Brown</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🏖️ Caramel</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🌾 Blonde</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">⬜ Platinum</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🔴 Red / Auburn</div>
+            <div class="chip" onclick="pickOne(this,'cg-hc','f-hc')">🌈 Coloured</div>
+          </div>
+          <input type="hidden" id="f-hc"/>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label>Face Shape</label>
+          <div class="chip-grid" id="cg-fs" style="margin-top:7px;">
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Oval</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Round</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Square</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Heart</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Diamond</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Rectangle</div>
+            <div class="chip" onclick="pickOne(this,'cg-fs','f-fs')">Triangle</div>
+          </div>
+          <input type="hidden" id="f-fs"/>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:22px;">
+          <button class="btn btn-out btn-sm" onclick="gotoStep(1)">← Back</button>
+          <button class="btn btn-gold" onclick="gotoStep(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="st3" style="display:none;">
+        <div class="big-h">Your Style DNA 🧬</div>
+        <div class="sub">Mix freely! Pick everything that speaks to you.</div>
+        <div id="style-cats"></div>
+        <div class="card" style="text-align:center;margin-top:18px;padding:16px;">
+          <label style="display:inline-flex;align-items:center;gap:9px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:0.84rem;color:var(--text);">
+            <input type="checkbox" id="f-rem" style="width:auto;accent-color:var(--gold);"/>
+            Remember me permanently on this device
+          </label>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;">
+          <button class="btn btn-out btn-sm" onclick="gotoStep(2)">← Back</button>
+          <button class="btn btn-gold" style="font-size:0.88rem;padding:12px 28px;" onclick="saveProfile()">✦ Enter StyleSphere</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN: MAIN APP
+══════════════════════════════════ -->
+<div class="screen" id="s-main">
+  <div class="topbar">
+    <div class="logo">Style<span>Sphere</span> AI</div>
+    <div class="nav-pills">
+      <button class="pill on" onclick="showTab('t-sug',this)">✦ Suggestions</button>
+      <button class="pill" onclick="showTab('t-bot',this)">💬 AI Bot</button>
+      <button class="pill" onclick="showTab('t-for',this)">📣 Forum</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:9px;">
+      <span class="badge" id="nick-badge">Welcome!</span>
+      <div onclick="showScreen('s-onboard')" title="Edit Profile"
+           style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent));display:flex;align-items:center;justify-content:center;font-size:0.72rem;cursor:pointer;border:2px solid var(--border);">✎</div>
+    </div>
+  </div>
+
+  <!-- SUGGESTIONS TAB -->
+  <div id="t-sug" style="flex:1;overflow-y:auto;">
+    <div class="wrap">
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="flex-sb" style="margin-bottom:11px;">
+          <div style="font-family:var(--serif);font-size:1.08rem;color:var(--gold2);">🎨 Your Style Mix</div>
+          <button class="btn btn-out btn-sm" onclick="showScreen('s-onboard')">Edit</button>
+        </div>
+        <div class="chip-grid" id="active-styles">
+          <div class="chip on">Minimalist</div>
+          <div class="chip on">Old Money</div>
+          <div class="chip on">Clean Girl</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div style="font-family:var(--serif);font-size:1.08rem;color:var(--gold2);margin-bottom:11px;">👗 What's in your wardrobe?</div>
+        <div style="display:flex;gap:8px;margin-bottom:11px;">
+          <input type="text" id="ward-in" placeholder="e.g. white tee, black jeans, beige trench…" style="flex:1;"/>
+          <button class="btn btn-gold btn-sm" onclick="addWard()">Add</button>
+        </div>
+        <div id="ward-chips" style="min-height:28px;"></div>
+      </div>
+
+      <div style="text-align:center;margin-bottom:26px;">
+        <button class="btn btn-gold" id="gen-btn" style="font-size:0.9rem;padding:13px 38px;" onclick="genLooks(event)">
+          ✦ Generate My Looks
+        </button>
+      </div>
+
+      <div id="ai-out" style="display:none;">
+        <div class="divider"></div>
+        <div style="font-family:var(--serif);font-size:1.65rem;margin-bottom:4px;">Your Personalised Looks</div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:22px;">Tailored to your profile &amp; style DNA</div>
+        <div id="ai-content"></div>
+        <div class="card" style="text-align:center;margin-top:22px;">
+          <div style="font-family:var(--serif);font-size:1.02rem;margin-bottom:11px;">Rate this suggestion</div>
+          <div id="r-stars" style="display:flex;justify-content:center;gap:5px;">
+            <span class="star" onclick="rate('r-stars','r-msg',1)">★</span>
+            <span class="star" onclick="rate('r-stars','r-msg',2)">★</span>
+            <span class="star" onclick="rate('r-stars','r-msg',3)">★</span>
+            <span class="star" onclick="rate('r-stars','r-msg',4)">★</span>
+            <span class="star" onclick="rate('r-stars','r-msg',5)">★</span>
+          </div>
+          <div id="r-msg" style="font-size:0.73rem;color:var(--muted);margin-top:7px;min-height:15px;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOT TAB -->
+  <div id="t-bot" style="display:none;flex-direction:column;height:calc(100vh - 60px);">
+    <div style="padding:14px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;background:var(--deep);flex-shrink:0;">
+      <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">✦</div>
+      <div>
+        <div style="font-weight:600;font-size:0.88rem;">StyleSphere AI Bot</div>
+        <div style="font-size:0.7rem;color:var(--muted);">Text · Voice · Photo</div>
+      </div>
+      <span class="badge" style="margin-left:auto;">Live AI</span>
+    </div>
+    <div class="chat-wrap" id="chat-msgs">
+      <div class="msg msg-b">
+        <div class="msg-name">✦ StyleSphere AI</div>
+        Hi! 👋 I'm your personal fashion AI. Ask me anything — outfits, colours, trends — or tap 📎 to upload a photo of your clothes!
+      </div>
+      <div class="msg msg-b">
+        <div class="msg-name">✦ StyleSphere AI</div>
+        💡 Try: <em>"What to wear to a rooftop party?"</em> or <em>"Style my white linen shirt"</em>
+      </div>
+    </div>
+    <div class="chat-bar">
+      <button class="icon-btn" title="Upload photo" onclick="document.getElementById('img-up').click()">📎</button>
+      <input type="file" id="img-up" style="display:none;" accept="image/*" onchange="handleUpload(this)"/>
+      <button class="icon-btn" id="mic-btn" title="Voice input" onclick="toggleMic()">🎙️</button>
+      <input class="chat-in" id="chat-in" placeholder="Ask about fashion…" onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}"/>
+      <button class="icon-btn" onclick="sendMsg()" style="background:linear-gradient(135deg,var(--gold),var(--gold2));border-color:var(--gold);color:#111;">➤</button>
+    </div>
+  </div>
+
+  <!-- FORUM TAB -->
+  <div id="t-for" style="display:none;flex:1;overflow-y:auto;">
+    <div class="wrap">
+      <div class="flex-sb" style="margin-bottom:18px;">
+        <div>
+          <div class="big-h">Style Forum 📣</div>
+          <div style="color:var(--muted);font-size:0.8rem;">Share, ask questions &amp; give feedback</div>
+        </div>
+        <button class="btn btn-gold btn-sm" onclick="togglePost()">+ New Post</button>
+      </div>
+
+      <div id="post-form" class="card" style="display:none;margin-bottom:18px;">
+        <div style="font-family:var(--serif);font-size:1rem;color:var(--gold2);margin-bottom:12px;">Share with the community</div>
+        <div style="margin-bottom:9px;"><label>Title</label><input type="text" placeholder="Your question or topic…"/></div>
+        <div style="margin-bottom:13px;"><label>Message</label><textarea placeholder="Share your outfit, question or feedback…"></textarea></div>
+        <div style="margin-bottom:13px;">
+          <label>Tags</label>
+          <div class="chip-grid" style="margin-top:7px;">
+            <div class="chip" onclick="this.classList.toggle('on')">Outfit Help</div>
+            <div class="chip" onclick="this.classList.toggle('on')">Trend Talk</div>
+            <div class="chip" onclick="this.classList.toggle('on')">AI Feedback</div>
+            <div class="chip" onclick="this.classList.toggle('on')">Styling Tips</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <button class="btn btn-out btn-sm" onclick="togglePost()">Cancel</button>
+          <button class="btn btn-gold btn-sm">Publish</button>
+        </div>
+      </div>
+
+      <div class="fpost">
+        <div class="fmeta">✦ ClaireM · 2 hours ago</div>
+        <div class="ftitle">The AI styled my entire wardrobe and I'm obsessed 😭✨</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.62;">Just tried StyleSphere AI and it actually understood my body shape! So specific, not generic at all.</div>
+        <div class="flex-sb" style="margin-top:12px;flex-wrap:wrap;gap:7px;">
+          <div><span class="tag">AI Feedback</span><span class="tag">Styling Tips</span></div>
+          <div><span class="star on">★</span><span class="star on">★</span><span class="star on">★</span><span class="star on">★</span><span class="star on">★</span> <span style="font-size:0.7rem;color:var(--muted);">5.0</span></div>
+        </div>
+      </div>
+
+      <div class="fpost">
+        <div class="fmeta">✦ TylerW · 5 hours ago</div>
+        <div class="ftitle">Old Money + Streetwear — can it actually work?</div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.62;">Selected both styles and the AI blended them perfectly! Camel overcoat over a hoodie with clean sneakers. Never thought of that.</div>
+        <div class="flex-sb" style="margin-top:12px;flex-wrap:wrap;gap:7px;">
+          <div><span class="tag">Outfit Help</span><span class="tag">Trend Talk</span></div>
+          <div><span class="star on">★</span><span class="star on">★</span><span class="star on">★</span><span class="star on">★</span><span class="star">★</span> <span style="font-size:0.7rem;color:var(--muted);">4.0</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="text-align:center;margin-top:24px;padding:26px;">
+        <div style="font-family:var(--serif);font-size:1.32rem;margin-bottom:5px;">Rate StyleSphere AI</div>
+        <div style="color:var(--muted);font-size:0.78rem;margin-bottom:16px;">Your feedback shapes our AI</div>
+        <div id="g-stars" style="display:flex;justify-content:center;gap:6px;">
+          <span class="star" style="font-size:1.9rem;" onclick="rate('g-stars','g-msg',1)">★</span>
+          <span class="star" style="font-size:1.9rem;" onclick="rate('g-stars','g-msg',2)">★</span>
+          <span class="star" style="font-size:1.9rem;" onclick="rate('g-stars','g-msg',3)">★</span>
+          <span class="star" style="font-size:1.9rem;" onclick="rate('g-stars','g-msg',4)">★</span>
+          <span class="star" style="font-size:1.9rem;" onclick="rate('g-stars','g-msg',5)">★</span>
+        </div>
+        <div id="g-msg" style="font-size:0.73rem;color:var(--muted);margin-top:9px;min-height:16px;"></div>
+        <textarea placeholder="Leave a comment (optional)…" style="margin-top:13px;min-height:62px;"></textarea>
+        <button class="btn btn-gold btn-sm" style="margin-top:11px;">Submit Feedback</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end s-main -->
+
+<script>
+// ══════════════════════════════════════
+//  YOUR N8N WEBHOOK URL — paste it here
+// ══════════════════════════════════════
+var N8N_URL = 'http://localhost:5678/webhook/stylesphere'
+// Example: var N8N_URL = 'http://localhost:5678/webhook/stylesphere';
+
+// ══════════════════════════════════════
+//  SCREEN NAVIGATION
+// ══════════════════════════════════════
+function showScreen(id) {
+  var all = document.querySelectorAll('.screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function signIn() {
+  var saved = localStorage.getItem('ss') || sessionStorage.getItem('ss');
+  if (saved) {
+    try { applyProfile(JSON.parse(saved)); } catch(e) {}
+    showScreen('s-main');
+  } else {
+    showScreen('s-onboard');
+  }
+}
+
+// ══════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════
+function showTab(id, btn) {
+  var tabs = ['t-sug','t-bot','t-for'];
+  for (var i = 0; i < tabs.length; i++) {
+    var el = document.getElementById(tabs[i]);
+    if (el) el.style.display = 'none';
+  }
+  var el = document.getElementById(id);
+  if (id === 't-bot') {
+    el.style.display = 'flex';
+    el.style.flexDirection = 'column';
+  } else {
+    el.style.display = 'block';
+  }
+  var pills = document.querySelectorAll('.pill');
+  for (var i = 0; i < pills.length; i++) pills[i].classList.remove('on');
+  if (btn) btn.classList.add('on');
+}
+
+// ══════════════════════════════════════
+//  ONBOARDING — STEP NAVIGATION
+// ══════════════════════════════════════
+var curStep = 0;
+
+function gotoStep(to) {
+  document.getElementById('st' + curStep).style.display = 'none';
+  var segs = document.querySelectorAll('#step-bar .seg');
+  segs[curStep].classList.remove('active');
+  if (to > curStep) segs[curStep].classList.add('done');
+  else segs[curStep].classList.remove('done');
+  curStep = to;
+  document.getElementById('st' + to).style.display = 'block';
+  segs[to].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════
+//  SKIN SWATCHES
+// ══════════════════════════════════════
+var skinData = [
+  {c:'#FDDBB4',n:'Fair'},{c:'#F5C28B',n:'Light'},{c:'#EBA96A',n:'Light Tan'},
+  {c:'#D4855A',n:'Tan'},{c:'#C46A3A',n:'Medium'},{c:'#A0522D',n:'Warm'},
+  {c:'#8B3A1A',n:'Caramel'},{c:'#7B2D0A',n:'Brown'},{c:'#5D2010',n:'Deep'},
+  {c:'#3B1208',n:'Rich'},{c:'#2A0D04',n:'Dark'},{c:'#1A0800',n:'Deep Dark'}
+];
+var selectedSkin = '';
+
+(function buildSkins() {
+  var row = document.getElementById('skin-row');
+  for (var i = 0; i < skinData.length; i++) {
+    (function(s) {
+      var d = document.createElement('div');
+      d.className = 'swatch';
+      d.style.background = s.c;
+      d.title = s.n;
+      d.onclick = function() {
+        var all = document.querySelectorAll('.swatch');
+        for (var j = 0; j < all.length; j++) all[j].classList.remove('on');
+        d.classList.add('on');
+        selectedSkin = s.n;
+      };
+      row.appendChild(d);
+    })(skinData[i]);
+  }
+})();
+
+// ══════════════════════════════════════
+//  BODY SHAPE
+// ══════════════════════════════════════
+var selectedShape = '';
+
+function pickShape(el) {
+  var all = document.querySelectorAll('#shapes-grid .shape-card');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  el.classList.add('on');
+  selectedShape = el.textContent.trim();
+}
+
+// ══════════════════════════════════════
+//  SINGLE-SELECT CHIPS
+// ══════════════════════════════════════
+function pickOne(el, gridId, hidId) {
+  var chips = document.getElementById(gridId).querySelectorAll('.chip');
+  for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+  el.classList.add('on');
+  if (hidId) document.getElementById(hidId).value = el.textContent.trim();
+}
+
+// ══════════════════════════════════════
+//  DATE DROPDOWNS
+// ══════════════════════════════════════
+(function buildDates() {
+  var dayEl = document.getElementById('f-day');
+  for (var i = 1; i <= 31; i++) {
+    var o = document.createElement('option'); o.textContent = i; dayEl.appendChild(o);
+  }
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var monthEl = document.getElementById('f-month');
+  for (var i = 0; i < months.length; i++) {
+    var o = document.createElement('option'); o.textContent = months[i]; monthEl.appendChild(o);
+  }
+  var yearEl = document.getElementById('f-year');
+  for (var y = 2010; y >= 1940; y--) {
+    var o = document.createElement('option'); o.textContent = y; yearEl.appendChild(o);
+  }
+})();
+
+// ══════════════════════════════════════
+//  STYLE CATEGORIES
+// ══════════════════════════════════════
+(function buildStyles() {
+  var cats = [
+    {t:"Core Styles", s:["Casual","Smart Casual","Business Casual","Business / Formal","Semi-Formal","Elegant","Chic","Classic / Timeless","Minimalist"]},
+    {t:"Street & Youth", s:["Streetwear","Hip-Hop","Skater","Grunge","Punk","Indie","K-Fashion","Harajuku","Y2K","E-Girl / E-Boy","Soft Girl / Soft Boy"]},
+    {t:"Alternative", s:["Goth / Gothic","Dark Academia","Light Academia","Techwear","Cyberpunk","Avant-Garde"]},
+    {t:"Lifestyle", s:["Athleisure","Sporty","Travel / Resort","Beachwear","Festival","Loungewear"]},
+    {t:"Vintage & Inspired", s:["Vintage","Retro","90s Style","80s Style","70s Style","Bohemian (Boho)"]},
+    {t:"Elegant & Luxury", s:["Luxury Fashion","High Fashion","Designer Style","Old Money","Parisian Style"]},
+    {t:"Cute / Aesthetic", s:["Cottagecore","Fairycore","Barbiecore","Clean Girl","Soft Aesthetic"]},
+    {t:"Cultural & Regional", s:["Korean Style","Japanese Style","Scandinavian Minimalist","French Chic","Italian Classic"]},
+    {t:"Seasonal", s:["Summer Style","Winter Style","Autumn Style","Spring Style"]}
+  ];
+  var container = document.getElementById('style-cats');
+  for (var i = 0; i < cats.length; i++) {
+    var sec = document.createElement('div');
+    sec.style.marginBottom = '20px';
+    var html = '<div class="cat-title">' + cats[i].t + '</div><div class="chip-grid">';
+    for (var j = 0; j < cats[i].s.length; j++) {
+      html += '<div class="chip" onclick="this.classList.toggle(\'on\')">' + cats[i].s[j] + '</div>';
+    }
+    html += '</div>';
+    sec.innerHTML = html;
+    container.appendChild(sec);
+  }
+})();
+
+// ══════════════════════════════════════
+//  SAVE & APPLY PROFILE
+// ══════════════════════════════════════
+function saveProfile() {
+  var selStyles = document.querySelectorAll('#style-cats .chip.on');
+  var stylesArr = [];
+  for (var i = 0; i < selStyles.length; i++) stylesArr.push(selStyles[i].textContent.trim());
+
+  var profile = {
+    nick: document.getElementById('f-nick').value || 'Stylist',
+    gender: document.getElementById('f-gender').value,
+    skin: selectedSkin,
+    bshape: selectedShape,
+    height: (document.getElementById('f-height').value || '') + document.getElementById('f-hunit').value,
+    hairtype: document.getElementById('f-ht').value,
+    hairlen: document.getElementById('f-hl').value,
+    haircolour: document.getElementById('f-hc').value,
+    faceshape: document.getElementById('f-fs').value,
+    styles: stylesArr
+  };
+
+  sessionStorage.setItem('ss', JSON.stringify(profile));
+  if (document.getElementById('f-rem').checked) {
+    localStorage.setItem('ss', JSON.stringify(profile));
+  }
+
+  applyProfile(profile);
+  showScreen('s-main');
+}
+
+function applyProfile(p) {
+  document.getElementById('nick-badge').textContent = 'Hey, ' + p.nick + '!';
+  if (p.styles && p.styles.length > 0) {
+    var el = document.getElementById('active-styles');
+    el.innerHTML = '';
+    for (var i = 0; i < p.styles.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'chip on';
+      d.textContent = p.styles[i];
+      el.appendChild(d);
+    }
+  }
+}
+
+// ══════════════════════════════════════
+//  WARDROBE
+// ══════════════════════════════════════
+var wards = [];
+
+function addWard() {
+  var val = document.getElementById('ward-in').value.trim();
+  if (!val) return;
+  wards.push(val);
+  document.getElementById('ward-in').value = '';
+  renderWards();
+}
+
+function delWard(i) {
+  wards.splice(i, 1);
+  renderWards();
+}
+
+function renderWards() {
+  var html = '';
+  for (var i = 0; i < wards.length; i++) {
+    html += '<span class="ward-tag">' + wards[i] + '<button onclick="delWard(' + i + ')">✕</button></span>';
+  }
+  document.getElementById('ward-chips').innerHTML = html;
+}
+
+document.getElementById('ward-in').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); addWard(); }
+});
+
+// ══════════════════════════════════════
+//  GENERATE LOOKS
+// ══════════════════════════════════════
+function genLooks(event) {
+  if (event) event.preventDefault();
+
+  var btn = document.getElementById('gen-btn');
+  btn.innerHTML = '<div class="spin"></div>&nbsp;Styling for you…';
+  btn.disabled = true;
+
+  var raw = localStorage.getItem('ss') || sessionStorage.getItem('ss') || '{}';
+  var p = {};
+  try { p = JSON.parse(raw); } catch(e) { p = {}; }
+
+  var noUrl = (!N8N_URL || N8N_URL === 'PASTE_YOUR_N8N_URL_HERE');
+
+  if (noUrl) {
+    setTimeout(function() {
+      showDemoOutput();
+      btn.innerHTML = '✦ Generate My Looks';
+      btn.disabled = false;
+    }, 1800);
+    return;
+  }
+
+  var payload = JSON.stringify({
+    action: 'generate_looks',
+    nick: p.nick || 'Stylist',
+    gender: p.gender || '',
+    skin: p.skin || '',
+    bshape: p.bshape || '',
+    height: p.height || '',
+    hairtype: p.hairtype || '',
+    hairlen: p.hairlen || '',
+    haircolour: p.haircolour || '',
+    faceshape: p.faceshape || '',
+    styles: (p.styles || []).join(', '),
+    wardrobe: wards.join(', ')
+  });
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', N8N_URL, true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.onload = function() {
+    btn.innerHTML = '✦ Generate My Looks';
+    btn.disabled = false;
+    try {
+      var data = JSON.parse(xhr.responseText);
+      var text = data.output || data.text || data.message || data.response || xhr.responseText;
+      showAIOutput(text);
+    } catch(e) {
+      showAIOutput(xhr.responseText || 'Response received!');
+    }
+  };
+  xhr.onerror = function() {
+    btn.innerHTML = '✦ Generate My Looks';
+    btn.disabled = false;
+    showDemoOutput();
+  };
+  xhr.send(payload);
+}
+
+function showAIOutput(text) {
+  var lines = text.split('\n');
+  var html = '';
+  for (var i = 0; i < lines.length; i++) {
+    if (lines[i].trim()) html += '<div class="ai-line">' + lines[i].trim() + '</div>';
+  }
+  document.getElementById('ai-content').innerHTML = html;
+  var out = document.getElementById('ai-out');
+  out.style.display = 'block';
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showDemoOutput() {
+  document.getElementById('ai-content').innerHTML =
+    '<div class="ai-block"><div class="sec-title">👗 Outfit Combinations</div>' +
+    '<div class="ai-line">✦ <strong>Look 1 — Clean Minimalist:</strong> White tee tucked into slim black trousers + beige trench. Creates a defined silhouette.</div>' +
+    '<div class="ai-line">✦ <strong>Look 2 — Old Money Sunday:</strong> Cream knit + camel trousers + white trainers. Warm tones that complement your skin beautifully.</div>' +
+    '<div class="ai-line">✦ <strong>Look 3 — Smart Casual:</strong> Black jeans + tucked tee + structured tote + loafers. Effortless but elevated.</div></div>' +
+    '<div class="ai-block"><div class="sec-title">👟 Shoe Picks</div>' +
+    '<div class="ai-line">✦ <strong>White Low-Top Sneakers</strong> — Lengthens the leg line. Try New Balance 550 or Axel Arigato.</div>' +
+    '<div class="ai-line">✦ <strong>Pointed Camel Loafers</strong> — Classic Old Money / Clean Girl silhouette.</div></div>' +
+    '<div class="ai-block"><div class="sec-title">💍 Accessories</div>' +
+    '<div class="ai-line">✦ Thin gold hoops or small studs — understated and elegant.</div>' +
+    '<div class="ai-line">✦ Structured top-handle bag in tan or black. East-West silhouettes suit your proportions.</div></div>' +
+    '<div class="ai-block"><div class="sec-title">💇 Hairstyle Tips</div>' +
+    '<div class="ai-line">✦ Effortless curtain bangs — perfect for Clean Girl &amp; Old Money vibes.</div>' +
+    '<div class="ai-line">✦ Polished: loose low bun with face-framing pieces. Casual: natural waves, centre part.</div></div>' +
+    '<div class="ai-block"><div class="sec-title">🛍️ Add These Next</div>' +
+    '<div class="ai-line">✦ <strong>Cream knit vest</strong> — layers over everything, essential for your style blend.</div>' +
+    '<div class="ai-line">✦ <strong>Straight-leg mid-wash denim</strong> — adds fresh contrast to your wardrobe.</div></div>' +
+    '<div class="ai-block"><div class="sec-title">✨ Pro Tips</div>' +
+    '<div class="ai-line">✦ Your skin tone glows in earthy tones: camel, cream, rust, olive — build these as neutrals.</div>' +
+    '<div class="ai-line">✦ High contrast with black is a power move — lean into it.</div>' +
+    '<div class="ai-line">✦ Invest in fit first. Tailored basics always beat trendy pieces.</div></div>';
+
+  var out = document.getElementById('ai-out');
+  out.style.display = 'block';
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════════════════════════════════════
+//  STAR RATING
+// ══════════════════════════════════════
+var rmsgs = ['','Not quite…','Decent start!','Good suggestions!','Really helpful!','Absolutely love it! ✦'];
+
+function rate(gridId, msgId, n) {
+  var stars = document.querySelectorAll('#' + gridId + ' .star');
+  for (var i = 0; i < stars.length; i++) {
+    if (i < n) stars[i].classList.add('on');
+    else stars[i].classList.remove('on');
+  }
+  document.getElementById(msgId).textContent = rmsgs[n];
+}
+
+// ══════════════════════════════════════
+//  AI CHAT BOT
+// ══════════════════════════════════════
+var botReplies = [
+  "Based on your style mix, keep your palette neutral — cream, black and camel will look amazing on you. ✨",
+  "For your body shape, high-waisted trousers with a tucked blouse creates a beautiful long-leg silhouette. 👗",
+  "Trending for your styles right now: quiet luxury textures — cashmere, satin, silk blends. One statement piece anchors everything. 💎",
+  "That Old Money meets Street combo is genius — a camel overcoat over a hoodie with clean trainers is exactly that vibe. ✦",
+  "The key to mixing aesthetics is keeping one element consistent — usually colour palette or silhouette. 🎨"
+];
+var rIdx = 0;
+
+function sendMsg() {
+  var el = document.getElementById('chat-in');
+  var msg = el.value.trim();
+  if (!msg) return;
+  addChatMsg(msg, 'u');
+  el.value = '';
+  addTyping();
+  var idx = rIdx;
+  setTimeout(function() {
+    removeTyping();
+    addChatMsg(botReplies[idx % botReplies.length], 'b');
+    rIdx++;
+  }, 1400);
+}
+
+function addChatMsg(text, type) {
+  var c = document.getElementById('chat-msgs');
+  var d = document.createElement('div');
+  d.className = 'msg msg-' + type;
+  if (type === 'b') d.innerHTML = '<div class="msg-name">✦ StyleSphere AI</div>' + text;
+  else d.textContent = text;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function addTyping() {
+  var c = document.getElementById('chat-msgs');
+  var d = document.createElement('div');
+  d.className = 'msg msg-b';
+  d.id = 'typing-ind';
+  d.innerHTML = '<div class="msg-name">✦ StyleSphere AI</div><div class="dots"><span></span><span></span><span></span></div>';
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+}
+
+function removeTyping() {
+  var t = document.getElementById('typing-ind');
+  if (t) t.remove();
+}
+
+function toggleMic() {
+  var b = document.getElementById('mic-btn');
+  b.classList.toggle('on');
+  document.getElementById('chat-in').placeholder = b.classList.contains('on') ? '🔴 Listening…' : 'Ask about fashion…';
+}
+
+function handleUpload(el) {
+  if (!el.files || !el.files[0]) return;
+  addChatMsg('📎 ' + el.files[0].name, 'u');
+  addTyping();
+  setTimeout(function() {
+    removeTyping();
+    addChatMsg("I can see your piece! Looks like a structured item in a neutral tone. For your style: pair it with straight-leg trousers and pointed loafers. A thin gold belt to define the waist works perfectly. 🔥", 'b');
+  }, 1800);
+}
+
+// ══════════════════════════════════════
+//  FORUM
+// ══════════════════════════════════════
+function togglePost() {
+  var f = document.getElementById('post-form');
+  f.style.display = (f.style.display === 'none' || f.style.display === '') ? 'block' : 'none';
+}
+
+// ══════════════════════════════════════
+//  ON PAGE LOAD — restore saved profile
+// ══════════════════════════════════════
+window.onload = function() {
+  var saved = localStorage.getItem('ss') || sessionStorage.getItem('ss');
+  if (saved) {
+    try { applyProfile(JSON.parse(saved)); } catch(e) {}
+  }
+};
+</script>
+</body>
+</html>
